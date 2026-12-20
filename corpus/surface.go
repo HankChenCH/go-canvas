@@ -17,7 +17,7 @@ import (
 // 双写互检——语料升版本（次版本纯增/主版本语义变更）未同步此处即红，语义升级
 // 可审。hydrate/paginate 两包 runner 经此引用；仓级声明对表测试同源取值。
 const (
-	ContractExpressionEval = "expression-eval v3.0"
+	ContractExpressionEval = "expression-eval v4.0"
 	ContractExpand         = "expand-semantics v1.1"
 	ContractPaginate       = "paginate-semantics v2.1"
 	ContractFlow           = "flow-semantics v1.1"

@@ -9,12 +9,14 @@
     "contracts": [
         {
             "id": "expression-eval",
-            "version": "v3.0",
+            "version": "v4.0",
             "moduleFiles": [
                 { "id": "shell", "support": "supported", "note": "" },
                 { "id": "path", "support": "supported", "note": "" },
                 { "id": "fn-date", "support": "supported", "note": "" },
-                { "id": "fn-number", "support": "supported", "note": "" }
+                { "id": "fn-number", "support": "supported", "note": "" },
+                { "id": "fn-collection", "support": "supported", "note": "" },
+                { "id": "fn-string", "support": "supported", "note": "" }
             ]
         },
         {

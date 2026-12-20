@@ -53,7 +53,8 @@ type ExpressionEvaluator interface {
 // InterpolationEvaluator 默认求值器:mustache 风格外壳 + 受限表达式子集
 // (零依赖纯 Go,spec §3.6;可注入替换以服务更复杂场景)。
 //
-// v2 子集 = 变量点路径取值 + 内建函数调用(v1 白名单 date/number/fixed/percent):
+// v2 子集 = 变量点路径取值 + 内建函数调用(白名单闭集:date/number/fixed/percent
+// 起,v4.0 随 fn-collection/fn-string 扩至 11 函数):
 // {{row.x}} / {{row.user.city}} / {{根键}} / {{$index}} / {{$root.根键}} /
 // {{date(row.d, 'YYYY年MM月DD日')}} / {{number(row.v, 2)}} / {{fixed(row.f)}} /
 // {{percent(row.p)}}。语法与语义钉稿 = .scratch/expression-type-methods/spec.md,
@@ -234,15 +235,24 @@ func phpArrayIndex(segment string) (int, bool) {
 	return index, true
 }
 
-// ─── 内建函数调用(v1 白名单 date/number/fixed/percent,spec §1.2/§2) ───
+// ─── 内建函数调用(白名单闭集,spec §1.2/§8/§9) ───
 
-// builtinFunctions v1 白名单:名 => [最小参, 最大参](大小写敏感、不保留字化:
-// 函数名只在调用位生效,字段名只在路径位)
+// builtinFunctions 白名单:名 => [最小参, 最大参](大小写敏感、不保留字化:
+// 函数名只在调用位生效,字段名只在路径位)。闭集随语料契约版本扩充:
+// v1 = date/number/fixed/percent;v4.0 起随 fn-collection/fn-string 扩至
+// 11 函数(语料 expression-eval v4.0 转正,扩充走提案 + 主版本)
 var builtinFunctions = map[string][2]int{
 	"date":    {1, 2},
 	"number":  {1, 2},
 	"fixed":   {1, 2},
 	"percent": {1, 2},
+	"join":    {3, 3},
+	"count":   {1, 1},
+	"upper":   {1, 1},
+	"lower":   {1, 1},
+	"trim":    {1, 1},
+	"substr":  {2, 3},
+	"replace": {3, 3},
 }
 
 // callArg 实参解析产物:kind 'p' 路径 | 's' 字符串 | 'n' 数字;
@@ -275,10 +285,16 @@ func evaluateCall(expr string, nameLen int, context map[string]any) (string, err
 	if args[0].kind != 'p' {
 		return "", callSyntaxErr("首参必须为路径")
 	}
-	if name == "date" {
+	switch {
+	case name == "date":
 		return callDate(name, args, context)
+	case name == "join" || name == "count":
+		return callCollection(name, args, context)
+	case name == "upper" || name == "lower" || name == "trim" || name == "substr" || name == "replace":
+		return callString(name, args, context)
+	default:
+		return callNumber(name, args, context)
 	}
-	return callNumber(name, args, context)
 }
 
 // parseCallArgs 实参表解析(spec §1.1):实参 := 路径 | 字符串 | 数字,实参间
