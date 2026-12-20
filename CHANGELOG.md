@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 1.10.0 - 2026-12-20
+
+- 核心 module `hydrate/` 求值器内建函数扩充七函数（canvas-semantics 提案 004/005 转正的求值端跟进，语义以 expression-eval v4.0 语料钉定）：白名单 +7——`join{3,3}` `count{1,1}` `upper{1,1}` `lower{1,1}` `trim{1,1}` `substr{2,3}` `replace{3,3}`；`evaluateCall` 分派 +2 族，按族分文件 `fn-collection.go`（join/count）与 `fn-string.go`（upper/lower/trim/substr/replace，dateformat/numberformat 分文件先例）；未知函数/参数个数/文法错 fail-fast 并入 `expression_syntax_error`，零新 sentinel
+- 函数语义按语料钉定形态：join/count 首参数组值合法进位、标量/对象反向 `expression_type_mismatch`（fn-number 族现钉不动）；join 元素缺属性空串占位、分隔符照常；count 空数组 `0`、缺失空串两信号分例；字符串族仅 ASCII 折转、trim 六字符集（全角空白不剥）、substr 码点索引、replace 字面量全替换（未命中原文直通）、substr start 超界与 length 统一饱和式裁决。期望值独立来源（薄规格 + 手算字面量），单测 + 两条 hydrate 集成级 + 语料 runner 全量对表三层锁定
+- 语料消费翻转 expression-eval v3.0 → v4.0：`corpus` runner 模块列表 +2（fn-collection/fn-string）、语料路径翻 v4.0、`ContractExpressionEval` 常量同步，submodule pin 移动 canvas-semantics `af82cb0`（与语料仓 main HEAD 精确一致；提案 004/005 用例 19+30 例迁入，v3.0 冻结）；六模块 156 用例全绿（107 存量逐字节承旧 + 49 新增）
+- 支持面重签：`support-surface.json` expression-eval v4.0 + moduleFiles +2（fn-collection / fn-string supported），四契约 9 模块条目 validate 绿；php 求值权威端未跟进前，其对七函数 fail-fast 可见报错（可用性缺口、非静默错值）
+- 嵌套 module 零重发：image-renderer / pdf-renderer 无新版本，核心超集对其编译兼容（`go build ./...` 三 module 全绿）
+
 ## 1.9.0 - 2026-10-22
 
 - 谱系修复（example 集成消费 v1.8.0 时暴露）：v1.8.0 误自 v1.6.0 谱系切出发布——v1.7.0 的 ADR 0026 全部功能面（`renderer.ShapeCapableBackend` 形状能力口、图片层 clip 圆形档、内切圆/圆周描边纯函数、嵌套 image-renderer 两原语）不在其中，与已发布嵌套 module（image-renderer v1.2.0 / pdf-renderer v1.1.0，均引用形状口）编译不兼容。本版 = `feat/image-clip-circle`（v1.7.0 谱系，tip 081238a）并回 main 的并集发布：v1.7.0 ∪ v1.8.0，三 module 全量测试绿（含 paginate 语料 20 例与 layout-snapshot）
