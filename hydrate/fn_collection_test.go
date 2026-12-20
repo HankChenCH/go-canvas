@@ -64,20 +64,24 @@ func TestJoinContainerAttributeValueIsTypeMismatch(t *testing.T) {
 	// Go 侧按全契约划界锁定);元素为 bool 按 §2 stringifying(PHP (string) 语义,
 	// §6 显式不保证区,锁现行为)
 	evaluator := hydrate.NewInterpolationEvaluator()
-	if _, err := evaluator.Evaluate("{{join(attendees, 'tags', '、')}}", joinContext([]any{
-		map[string]any{"tags": []any{"a"}},
-	})); !errors.Is(err, hydrate.ErrExpressionTypeMismatch) {
-		t.Errorf("容器属性值 err = %v, want expression_type_mismatch", err)
-	}
-	got, err := evaluator.Evaluate("{{join(attendees, 'ok', '、')}}", joinContext([]any{
-		map[string]any{"ok": true}, map[string]any{"ok": false},
-	}))
-	if err != nil {
-		t.Fatalf("bool 属性值意外报错: %v", err)
-	}
-	if got != "1、" {
-		t.Errorf("bool 属性值输出 = %q, want %q(PHP (string) 语义)", got, "1、")
-	}
+	t.Run("容器属性值按容器落标量位报 type_mismatch", func(t *testing.T) {
+		if _, err := evaluator.Evaluate("{{join(attendees, 'tags', '、')}}", joinContext([]any{
+			map[string]any{"tags": []any{"a"}},
+		})); !errors.Is(err, hydrate.ErrExpressionTypeMismatch) {
+			t.Errorf("容器属性值 err = %v, want expression_type_mismatch", err)
+		}
+	})
+	t.Run("bool 属性值按 PHP (string) 语义字符串化", func(t *testing.T) {
+		got, err := evaluator.Evaluate("{{join(attendees, 'ok', '、')}}", joinContext([]any{
+			map[string]any{"ok": true}, map[string]any{"ok": false},
+		}))
+		if err != nil {
+			t.Fatalf("bool 属性值意外报错: %v", err)
+		}
+		if got != "1、" {
+			t.Errorf("bool 属性值输出 = %q, want %q(PHP (string) 语义)", got, "1、")
+		}
+	})
 }
 
 func TestJoinScalarOrObjectFirstArgIsTypeMismatch(t *testing.T) {

@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"strings"
 	"path/filepath"
 	"testing"
 
@@ -23,6 +24,10 @@ import (
 	"github.com/HankChenCH/go-canvas/hydrate"
 	"github.com/HankChenCH/go-canvas/layer"
 )
+
+// evalCorpusDir 语料目录段由钉定版本常量拆出(版本升位只改 surface.go 单点,
+// 此处路径随动),meta 互检兜底漏改。
+var evalCorpusDir = strings.Replace(corpus.ContractExpressionEval, " ", "/", 1) + "/"
 
 // evalModules 求值契约语义域拆分(语料仓模块注册表):外壳/路径/日期/数字/收集/字符串
 var evalModules = []string{"shell", "path", "fn-date", "fn-number", "fn-collection", "fn-string"}
@@ -107,7 +112,7 @@ func TestExpressionEvalCorpus(t *testing.T) {
 	evaluator := hydrate.NewInterpolationEvaluator()
 	for _, module := range evalModules {
 		var doc evalDocument
-		rel := "expression-eval/v4.0/" + module + ".json"
+		rel := evalCorpusDir + module + ".json"
 		if err := json.Unmarshal(loadCorpus(t, rel, corpus.ContractExpressionEval), &doc); err != nil {
 			t.Fatalf("解码语料 %s: %v", rel, err)
 		}
@@ -154,7 +159,7 @@ func TestEvalCorpusModulesWellFormed(t *testing.T) {
 				Name string `json:"name"`
 			} `json:"cases"`
 		}
-		rel := "expression-eval/v4.0/" + module + ".json"
+		rel := evalCorpusDir + module + ".json"
 		if err := json.Unmarshal(loadCorpus(t, rel, corpus.ContractExpressionEval), &doc); err != nil {
 			t.Fatalf("解码语料 %s: %v", rel, err)
 		}
@@ -189,7 +194,7 @@ func TestDateTokensCorpus(t *testing.T) {
 			} `json:"rows"`
 		} `json:"dateTokens"`
 	}
-	if err := json.Unmarshal(loadCorpus(t, "expression-eval/v4.0/fn-date.json", corpus.ContractExpressionEval), &doc); err != nil {
+	if err := json.Unmarshal(loadCorpus(t, evalCorpusDir+"fn-date.json", corpus.ContractExpressionEval), &doc); err != nil {
 		t.Fatalf("解码语料 dateTokens: %v", err)
 	}
 

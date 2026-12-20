@@ -76,12 +76,13 @@ func asciiFold(s string, from, to byte) string {
 	return string(b)
 }
 
-// callSubstr start/length 数字字面量转下标后按码点切取:位串超 int 的 start 视为
-// 必超任何串长 = 空串(值面宽松;length 超界在切取层截到串尾)
+// callSubstr start/length 数字字面量转下标后按码点切取:位串超 int 统一同 PHP
+// int cast 饱和(MaxInt ≥ 任何码点长 → 越界归宿在切取层统一裁决:越界 = 空串,
+// length 超界截到串尾)
 func callSubstr(text string, args []callArg) string {
 	start, err := strconv.Atoi(args[1].value)
 	if err != nil {
-		return ""
+		start = math.MaxInt // 位串超 int:同 callNumber 饱和先例,越界交切取层裁决
 	}
 	length, hasLength := 0, false
 	if len(args) > 2 {
