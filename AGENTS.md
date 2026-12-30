@@ -41,3 +41,11 @@ fresh clone 先 `git submodule update --init`（语料仓未检出 runner 即红
 - **填充器的图改写**：模板行每行独立 `json.Unmarshal` 模板载荷（PHP 数组值拷贝同款）——Node 的 `Rows/Cells` 是指针切片、`Content/Template` 是 RawMessage，直接浅拷贝改写会跨行别名；`Hydrate` 不回写源画布有单测锁定。
 - **wire 字节面 / 语义改动**：字节面改动必须 `make layout-snapshot` 重导出并人审 diff（存量用例零 diff = 存量图字节等价）；表达式/填充等编译语义改动走语料仓提案通道（`canvas-semantics/proposals/`），本仓随 submodule 指针移动跟进，runner 红即实现未跟上语义。
 - **priority 语义**：越大越先渲染（视觉上越垫底）。
+
+<!-- sdlc:begin 由 setup-workspace 管理，勿在此块内手改 -->
+## 开发流程（本仓库是 SDLC 多仓工作区的成员子仓库）
+本仓库 `go-canvas` 是多仓工作区的成员子仓库，所属工作区仓库在上级目录：need/spec/工单、docs/、.sdlc/ 等流程产物全在工作区根。
+- 流程操作（/sdlc、need/spec/工单、check.sh）一律回工作区根进行，本仓库内不落流程产物。
+- 代码修改在本仓库内照常进行；提交须带 [#NNNN] 或 [trivial] 豁免，成员 commit-msg hook 会转发到工作区根校验。
+- 完整规则见工作区根 docs/METHOD.md，术语与状态定义见工作区根 GLOSSARY.md。
+<!-- sdlc:end -->
